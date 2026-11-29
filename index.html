@@ -49,6 +49,19 @@
         <input id="full-name" name="full_name" type="text" autocomplete="name"
                placeholder="לדוגמה: משפחת כהן" required minlength="2" maxlength="80">
 
+        <label for="phone">טלפון נייד</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+               placeholder="050-1234567" required maxlength="20">
+
+        <label for="email">אימייל</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
+               placeholder="name@example.com" required maxlength="254" dir="ltr"
+               aria-describedby="email-note">
+        <p class="field-note" id="email-note">
+          <strong>📬 רגע, בדקתם שהמייל נכון?</strong>
+          ביום האירוע נשלח אליו את מספר השולחן שלכם, כדי שתדעו בדיוק איפה לשבת ולא תצטרכו לחפש 💙
+        </p>
+
         <label for="guest-count">מספר מגיעים</label>
         <select id="guest-count" name="guest_count" required></select>
 
@@ -60,11 +73,11 @@
         <div class="check" aria-hidden="true">✓</div>
         <h2>תודה, <span id="thanks-name"></span>!</h2>
         <p id="thanks-text"></p>
-        <a class="btn btn-outline" href="https://waze.com/ul?q=%D7%A4%D7%A8%D7%93%D7%A1%20%D7%9E%D7%A9%D7%95%D7%AA%D7%A3%2094%2C%20%D7%A8%D7%A2%D7%A0%D7%A0%D7%94&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a>
+        <p class="notice">שימו לב: ביום האירוע יישלח אליכם מייל עם מספר השולחן שלכם, לכתובת
+          <bdi class="thanks-email" id="thanks-email" dir="ltr"></bdi></p>
+        <p class="see-you">מחכים לראותכם משפחת חביון 💙</p>
       </div>
     </section>
-
-    <footer class="foot">מחכים לראותכם 💙</footer>
   </main>
 
   <script type="module" src="js/rsvp.js"></script>

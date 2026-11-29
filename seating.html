@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>סידורי ישיבה · בר מצווה פלג</title>
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin seating">
+  <main class="page">
+    <header class="admin-head">
+      <h1>סידורי ישיבה · בר מצווה פלג</h1>
+      <nav class="admin-nav">
+        <a class="btn-link" href="admin.html">אישורי הגעה</a>
+        <button class="btn-link" id="logout">יציאה</button>
+      </nav>
+    </header>
+
+    <div id="app" hidden>
+      <div class="stats stats-3">
+        <div class="stat stat-main">
+          <span class="stat-num"><span id="seated-people">0</span><small> / <span id="total-people">0</span></small></span>
+          <span class="stat-label">אורחים הושבו</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="table-count">0</span>
+          <span class="stat-label">שולחנות</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="seat-count">0</span>
+          <span class="stat-label">מקומות</span>
+        </div>
+      </div>
+
+      <section class="card setup">
+        <h2>שולחנות</h2>
+        <form id="bulk-form" class="bulk">
+          <label>כמה שולחנות<input id="bulk-count" type="number" min="1" max="60" value="10" required></label>
+          <label>ממספר<input id="bulk-first" type="number" min="1" value="1" required></label>
+          <label>מקומות בכל שולחן<input id="bulk-capacity" type="number" min="1" max="30" value="10" required></label>
+          <button class="btn btn-outline btn-sm" type="submit">יצירה</button>
+        </form>
+        <div class="setup-actions">
+          <button class="btn btn-outline btn-sm" id="add-table" type="button">+ שולחן</button>
+          <div class="segmented" role="group" aria-label="מצב">
+            <button type="button" id="mode-seat" aria-pressed="true">הושבה</button>
+            <button type="button" id="mode-move" aria-pressed="false">עריכת מיקום</button>
+          </div>
+        </div>
+        <p class="hint" id="mode-hint"></p>
+      </section>
+
+      <div class="seating-grid">
+        <section class="card hall-card">
+          <div class="hall" id="hall" aria-label="מפת האולם">
+            <p class="empty" id="hall-empty">עדיין אין שולחנות. צרו אותם למעלה.</p>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="card table-panel" id="table-panel" hidden>
+            <div class="panel-head">
+              <h2 id="panel-title"></h2>
+              <button class="btn-link" id="panel-edit" type="button">עריכה</button>
+            </div>
+            <ul class="guest-list" id="panel-guests"></ul>
+            <p class="empty" id="panel-empty">אין עדיין מוזמנים בשולחן</p>
+          </section>
+
+          <section class="card dropzone" id="unseated">
+            <h2>ממתינים להושבה (<span id="unseated-count">0</span>)</h2>
+            <input id="search" type="search" placeholder="חיפוש…">
+            <ul class="guest-list" id="unseated-list"></ul>
+            <p class="empty" id="unseated-empty">כל המוזמנים הושבו 🎉</p>
+          </section>
+        </aside>
+      </div>
+
+      <section class="card mail">
+        <h2>מייל עם מספר השולחן</h2>
+        <ul class="mail-stats">
+          <li><strong id="mail-ready">0</strong> יקבלו מייל (יש אימייל ושולחן)</li>
+          <li><strong id="mail-no-table">0</strong> עם אימייל אך עדיין בלי שולחן</li>
+          <li><strong id="mail-no-email">0</strong> בלי אימייל (נרשמו לפני המעבר לאימייל)</li>
+        </ul>
+        <div class="mail-actions">
+          <button class="btn btn-outline btn-sm" id="send-test" type="button">מייל בדיקה אליי</button>
+          <button class="btn btn-outline btn-sm" id="send-now" type="button">שליחה עכשיו לכולם</button>
+        </div>
+        <p class="hint">המיילים נשלחים מחשבון ה-Gmail שמחובר לגיליון (עד כ-100 ביום). מי שכבר קיבל/ה מייל לא יקבל/תקבל שוב, אלא אם השולחן שלו/ה השתנה. תוצאות השליחה מופיעות בגיליון, בלשונית "שליחת מיילים".</p>
+      </section>
+
+      <p class="live"><span class="dot"></span> מתעדכן בזמן אמת</p>
+    </div>
+
+    <p class="error" id="fatal" role="alert" hidden></p>
+  </main>
+
+  <dialog id="table-dialog">
+    <form id="table-form" method="dialog">
+      <h2 id="dialog-title">עריכת שולחן</h2>
+      <label for="t-number">מספר שולחן</label>
+      <input id="t-number" type="number" min="1" required>
+      <label for="t-capacity">מקומות</label>
+      <input id="t-capacity" type="number" min="1" max="30" required>
+      <label for="t-shape">צורה</label>
+      <select id="t-shape">
+        <option value="round">עגול</option>
+        <option value="rect">מלבני</option>
+      </select>
+      <p class="error" id="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-primary btn-sm" value="save" type="submit">שמירה</button>
+        <button class="btn btn-outline btn-sm" value="cancel" type="submit" formnovalidate>ביטול</button>
+        <button class="btn-link danger" id="t-delete" type="button">מחיקת שולחן</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/seating.js"></script>
+</body>
+</html>

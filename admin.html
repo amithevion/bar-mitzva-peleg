@@ -28,7 +28,10 @@
     <section id="dashboard" hidden>
       <header class="admin-head">
         <h1>אישורי הגעה · בר מצווה פלג</h1>
-        <button class="btn-link" id="logout">יציאה</button>
+        <nav class="admin-nav">
+          <a class="btn-link" href="seating.html">סידורי ישיבה</a>
+          <button class="btn-link" id="logout">יציאה</button>
+        </nav>
       </header>
 
       <div class="stats">
@@ -43,7 +46,7 @@
       </div>
 
       <div class="toolbar">
-        <input id="search" type="search" placeholder="חיפוש שם…">
+        <input id="search" type="search" placeholder="חיפוש שם, טלפון או אימייל…">
         <button class="btn btn-outline btn-sm" id="export">ייצוא CSV</button>
       </div>
       <p class="live"><span class="dot"></span> מתעדכן בזמן אמת</p>
@@ -51,7 +54,7 @@
       <div class="card table-card">
         <table>
           <thead>
-            <tr><th>שם</th><th>מגיעים</th><th>נרשם</th><th><span class="sr-only">פעולות</span></th></tr>
+            <tr><th>שם</th><th>טלפון / אימייל</th><th>מגיעים</th><th>שולחן</th><th>נרשם</th><th><span class="sr-only">פעולות</span></th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
