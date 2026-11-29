@@ -1,4 +1,5 @@
 import { supabase, isConfigured } from './db.js';
+import { formatPhone } from './validation.js';
 
 const $ = (id) => document.getElementById(id);
 const loginCard = $('login-card');
@@ -13,11 +14,6 @@ let channel = null;
 const timeFmt = new Intl.DateTimeFormat('he-IL', {
   day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 });
-
-// 0501234567 → 050-1234567; other formats are shown as stored.
-function formatPhone(p) {
-  return /^05\d{8}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : p;
-}
 
 function fatal(msg) {
   $('fatal').textContent = msg;

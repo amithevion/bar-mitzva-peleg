@@ -1,4 +1,5 @@
 import { supabase, isConfigured } from './db.js';
+import { normalizePhone, normalizeEmail } from './validation.js';
 
 const MAX_GUESTS = 12;
 
@@ -15,24 +16,6 @@ for (let i = 1; i <= MAX_GUESTS; i++) {
   countSelect.add(new Option(i === 1 ? 'אורח/ת אחד/ת' : `${i} אורחים`, i));
 }
 countSelect.value = '1';
-
-// Returns the phone as 05XXXXXXXX (Israeli) or +<digits> (abroad), or null if invalid.
-// Must match the rsvps_phone_format check in supabase/schema.sql.
-function normalizePhone(raw) {
-  let p = raw.replace(/[\s\-().]/g, '');
-  if (p.startsWith('00')) p = '+' + p.slice(2);
-  if (p.startsWith('+972')) p = '0' + p.slice(4);
-  if (/^0\d{8,9}$/.test(p)) return p;
-  if (/^\+\d{8,15}$/.test(p)) return p;
-  return null;
-}
-
-// Returns the email trimmed and lowercased, or null if invalid.
-// Must match the rsvps_email_format check in supabase/schema.sql.
-function normalizeEmail(raw) {
-  const e = raw.trim().toLowerCase();
-  return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : null;
-}
 
 function showError(msg) {
   errorEl.textContent = msg;

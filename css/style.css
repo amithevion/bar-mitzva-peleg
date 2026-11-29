@@ -260,7 +260,7 @@ input[type="tel"], input[type="email"] { direction: ltr; text-align: right; }
   align-items: center;
   gap: 12px;
 }
-.admin-nav { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.admin-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 4px; white-space: nowrap; }
 .admin-nav a { text-decoration: none; font-weight: 500; }
 .admin-head h1 {
   margin: 0;
@@ -545,3 +545,37 @@ dialog h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--blue-900); }
   .bulk button { grid-column: 1 / -1; }
   .stats-3 .stat-num { font-size: 1.8rem; }
 }
+
+/* ---------- Table lookup (find.html) ---------- */
+.find-status { margin: 12px 2px 0; color: var(--muted); font-size: 0.95rem; }
+.find-status:empty { display: none; }
+.find-results { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.find-results:empty { display: none; }
+.find-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--blue-50);
+  animation: pop 0.25s ease-out;
+}
+.find-info { display: flex; flex-direction: column; min-width: 0; }
+.find-name { font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
+.find-count { color: var(--muted); font-size: 0.85rem; }
+.find-table {
+  flex-shrink: 0;
+  min-width: 76px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-900));
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.find-table-label { font-size: 0.8rem; opacity: 0.85; }
+.find-table-num { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.find-unseated { color: var(--blue-900); font-size: 0.85rem; text-align: end; max-width: 50%; }

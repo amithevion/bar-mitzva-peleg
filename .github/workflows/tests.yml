@@ -1,0 +1,17 @@
+# Runs the tests on every push and pull request. The database tests are
+# skipped here because they need SUPABASE_ACCESS_TOKEN; run them locally.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test "tests/*.test.mjs"

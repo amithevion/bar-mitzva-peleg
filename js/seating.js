@@ -1,4 +1,7 @@
 import { supabase, isConfigured } from './db.js';
+import {
+  peopleAt as peopleIn, applyChange, newTableNumbers, gridPositions, pointToHallPercent,
+} from './seating-logic.js';
 
 const $ = (id) => document.getElementById(id);
 const hall = $('hall');
@@ -30,8 +33,7 @@ function el(tag, className, text) {
 const tableById = (id) => tables.find((t) => t.id === id);
 const rsvpById = (id) => rsvps.find((r) => r.id === id);
 const seatedAt = (tableId) => rsvps.filter((r) => r.table_id === tableId);
-const peopleAt = (tableId, exceptId) =>
-  seatedAt(tableId).reduce((sum, r) => (r.id === exceptId ? sum : sum + r.guest_count), 0);
+const peopleAt = (tableId, exceptId) => peopleIn(rsvps, tableId, exceptId);
 const guestsLabel = (n) => (n === 1 ? 'אורח/ת 1' : `${n} אורחים`);
 
 // ---------------------------------------------------------------------------
@@ -166,12 +168,6 @@ async function load() {
   render();
 }
 
-function applyChange(list, payload) {
-  if (payload.eventType === 'DELETE') return list.filter((x) => x.id !== payload.old.id);
-  const exists = list.some((x) => x.id === payload.new.id);
-  return exists ? list.map((x) => (x.id === payload.new.id ? payload.new : x)) : [...list, payload.new];
-}
-
 function subscribe() {
   channel = supabase
     .channel('seating-live')
@@ -226,8 +222,7 @@ const tableErrorText = (error) => (error.code === '23505'
 
 // Lays new tables out in a grid, starting from the right (RTL).
 async function createTables(count, first, capacity) {
-  const taken = new Set(tables.map((t) => t.number));
-  const numbers = Array.from({ length: count }, (_, i) => first + i).filter((n) => !taken.has(n));
+  const numbers = newTableNumbers(tables.map((t) => t.number), first, count);
   if (numbers.length === 0) {
     alert('כל מספרי השולחנות האלה כבר קיימים');
     return;
@@ -236,18 +231,8 @@ async function createTables(count, first, capacity) {
     const skipped = count - numbers.length;
     if (!confirm(`${skipped} מהמספרים כבר קיימים ולא ייווצרו שוב. ליצור את ${numbers.length} האחרים?`)) return;
   }
-  const cols = Math.ceil(Math.sqrt(numbers.length * 4 / 3));
-  const rows = Math.ceil(numbers.length / cols);
-  const rowsData = numbers.map((number, i) => {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    return {
-      number,
-      capacity,
-      x: Math.round(100 - ((col + 0.5) / cols) * 100),
-      y: Math.round(((row + 0.5) / rows) * 100),
-    };
-  });
+  const positions = gridPositions(numbers.length);
+  const rowsData = numbers.map((number, i) => ({ number, capacity, ...positions[i] }));
   const { data, error } = await supabase.from('seating_tables').insert(rowsData).select();
   if (error) {
     alert('יצירת השולחנות נכשלה: ' + tableErrorText(error));
@@ -417,10 +402,7 @@ function onTablePointerMove(e) {
     drag.started = true;
     drag.node.classList.add('lifted');
   }
-  const box = hall.getBoundingClientRect();
-  const clamp = (v) => Math.min(97, Math.max(3, v));
-  drag.x = Math.round(clamp(((e.clientX - box.left) / box.width) * 100) * 10) / 10;
-  drag.y = Math.round(clamp(((e.clientY - box.top) / box.height) * 100) * 10) / 10;
+  ({ x: drag.x, y: drag.y } = pointToHallPercent(e.clientX, e.clientY, hall.getBoundingClientRect()));
   drag.node.style.left = `${drag.x}%`;
   drag.node.style.top = `${drag.y}%`;
 }

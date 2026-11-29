@@ -285,3 +285,26 @@ revoke execute on function public.send_table_emails()                from public
 revoke execute on function public.send_test_table_email()            from public, anon;
 grant  execute on function public.send_table_emails()                to authenticated;
 grant  execute on function public.send_test_table_email()            to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Table lookup for guests on the event day (find.html, no login).
+-- Returns only name, guest count and table number, never phone or email.
+-- To limit how much of the guest list can be pulled out, the search needs at
+-- least 2 characters and returns at most 5 matches. Keep MIN_SEARCH in
+-- js/find.js in sync.
+-- ---------------------------------------------------------------------------
+create or replace function public.find_table(search text)
+returns table (full_name text, guest_count int, table_number int)
+language sql stable security definer set search_path = ''
+as $$
+  with q as (select lower(regexp_replace(trim(coalesce(search, '')), '\s+', ' ', 'g')) as term)
+  select r.full_name, r.guest_count, t.number
+  from q, public.rsvps r
+  left join public.seating_tables t on t.id = r.table_id
+  where char_length(q.term) between 2 and 80
+    and strpos(lower(r.full_name), q.term) > 0
+  order by strpos(lower(r.full_name), q.term), char_length(r.full_name), r.full_name
+  limit 5;
+$$;
+revoke execute on function public.find_table(text) from public;
+grant  execute on function public.find_table(text) to anon, authenticated;
