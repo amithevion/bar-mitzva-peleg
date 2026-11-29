@@ -66,7 +66,7 @@ test('guest count defaults to 1 and stays within the DB limit', () => {
 test('table lookup limits in find.js match find_table in the DB', () => {
   const js = read('js/find.js');
   const sql = read('supabase/schema.sql');
-  const fn = sql.slice(sql.indexOf('create or replace function public.find_table'));
+  const fn = sql.slice(sql.indexOf('function public.find_table(search text)'));
   const min = Number(js.match(/const MIN_SEARCH = (\d+);/)[1]);
   const max = Number(js.match(/const MAX_RESULTS = (\d+);/)[1]);
   assert.equal(Number(fn.match(/char_length\(q\.term\) between (\d+) and/)[1]), min);

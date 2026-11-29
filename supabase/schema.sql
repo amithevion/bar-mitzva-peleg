@@ -288,22 +288,34 @@ grant  execute on function public.send_test_table_email()            to authenti
 
 -- ---------------------------------------------------------------------------
 -- Table lookup for guests on the event day (find.html, no login).
--- Returns only name, guest count and table number, never phone or email.
--- To limit how much of the guest list can be pulled out, the search needs at
--- least 2 characters and returns at most 5 matches. Keep MIN_SEARCH in
--- js/find.js in sync.
+-- Searches by part of the name, email or phone, and shows the phone and email
+-- too so guests with the same name can tell themselves apart. This is public
+-- to anyone with the link (the organizer's decision); to limit scraping, the
+-- search needs at least 2 characters and returns at most 5 matches.
+-- Keep MIN_SEARCH and MAX_RESULTS in js/find.js in sync.
 -- ---------------------------------------------------------------------------
-create or replace function public.find_table(search text)
-returns table (full_name text, guest_count int, table_number int)
+drop function if exists public.find_table(text);
+create function public.find_table(search text)
+returns table (full_name text, guest_count int, table_number int, phone text, email text)
 language sql stable security definer set search_path = ''
 as $$
-  with q as (select lower(regexp_replace(trim(coalesce(search, '')), '\s+', ' ', 'g')) as term)
-  select r.full_name, r.guest_count, t.number
+  with q as (
+    select term,
+           -- Digits of a phone-like search; +972 / 00972 becomes a leading 0.
+           case when term ~ '^[0-9 ()+.-]+$'
+                then regexp_replace(regexp_replace(term, '[^0-9]', '', 'g'), '^(00)?972', '0')
+           end as digits
+    from (select lower(regexp_replace(trim(coalesce(search, '')), '\s+', ' ', 'g')) as term) s
+  )
+  select r.full_name, r.guest_count, t.number, r.phone, r.email
   from q, public.rsvps r
   left join public.seating_tables t on t.id = r.table_id
   where char_length(q.term) between 2 and 80
-    and strpos(lower(r.full_name), q.term) > 0
-  order by strpos(lower(r.full_name), q.term), char_length(r.full_name), r.full_name
+    and (strpos(lower(r.full_name), q.term) > 0
+         or strpos(lower(coalesce(r.email, '')), q.term) > 0
+         or (char_length(q.digits) >= 2 and strpos(coalesce(r.phone, ''), q.digits) > 0))
+  order by strpos(lower(r.full_name), q.term) = 0, strpos(lower(r.full_name), q.term),
+           char_length(r.full_name), r.full_name
   limit 5;
 $$;
 revoke execute on function public.find_table(text) from public;

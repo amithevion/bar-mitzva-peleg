@@ -564,6 +564,7 @@ dialog h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--blue-900); }
 .find-info { display: flex; flex-direction: column; min-width: 0; }
 .find-name { font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
 .find-count { color: var(--muted); font-size: 0.85rem; }
+.find-contact { display: block; color: var(--muted); font-size: 0.85rem; text-align: right; overflow-wrap: anywhere; }
 .find-table {
   flex-shrink: 0;
   min-width: 76px;

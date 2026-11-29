@@ -1,4 +1,5 @@
 import { supabase, isConfigured } from './db.js';
+import { formatPhone } from './validation.js';
 
 // Must match find_table in supabase/schema.sql (it ignores shorter searches
 // and returns at most 5 matches).
@@ -30,6 +31,13 @@ function renderResults(rows) {
     const info = el('div', 'find-info');
     info.append(el('span', 'find-name', r.full_name));
     info.append(el('span', 'find-count', r.guest_count === 1 ? 'אורח/ת 1' : `${r.guest_count} אורחים`));
+    // Phone and email tell apart guests with the same name.
+    for (const text of [r.phone && formatPhone(r.phone), r.email]) {
+      if (!text) continue;
+      const line = el('bdi', 'find-contact', text);
+      line.dir = 'ltr';
+      info.append(line);
+    }
     li.append(info);
     if (r.table_number) {
       const table = el('div', 'find-table');
@@ -60,9 +68,9 @@ async function search() {
   }
   renderResults(data);
   if (data.length === 0) {
-    setStatus('לא מצאנו את השם הזה. נסו רק את שם המשפחה, או פנו אלינו בכניסה');
+    setStatus('לא מצאנו. נסו רק את שם המשפחה, את הטלפון או את האימייל, או פנו אלינו בכניסה');
   } else if (data.length >= MAX_RESULTS) {
-    setStatus(`מוצגות ${MAX_RESULTS} התוצאות הראשונות. לא מצאתם? הקלידו את השם המלא`);
+    setStatus(`מוצגות ${MAX_RESULTS} התוצאות הראשונות. לא מצאתם? הקלידו את השם המלא או את הטלפון`);
   } else {
     setStatus('');
   }

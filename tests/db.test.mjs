@@ -153,9 +153,29 @@ value('lookup with a very long search returns nothing', 'anon', null,
   `select count(*) from public.find_table(repeat('z', 81))`, '0');
 value('logged-in users can use the lookup too', 'authenticated', USER,
   `select table_number from public.find_table('db-test gu')`, '901');
-fact('lookup never returns phone or email',
+fact('lookup returns name, count, table, phone and email only',
   `pg_get_function_result('public.find_table(text)'::regprocedure)
-     = 'TABLE(full_name text, guest_count integer, table_number integer)'`);
+     = 'TABLE(full_name text, guest_count integer, table_number integer, phone text, email text)'`);
+value('lookup shows the phone', 'anon', null,
+  `select phone from public.find_table('db-test gu')`, `'0501234567'`);
+value('lookup shows the email', 'anon', null,
+  `select email from public.find_table('db-test gu')`, `'guest@example.com'`);
+asOwner(`insert into public.rsvps (full_name, phone, email, guest_count)
+  values ('zz-db-test lookup', '0547654321', 'Lookup.Person@Example.com', 1);`);
+value('lookup by full phone', 'anon', null,
+  `select full_name from public.find_table('0547654321')`, `'zz-db-test lookup'`);
+value('lookup by phone with dashes', 'anon', null,
+  `select full_name from public.find_table('054-765-4321')`, `'zz-db-test lookup'`);
+value('lookup by phone in +972 format', 'anon', null,
+  `select full_name from public.find_table('+972 54 765 4321')`, `'zz-db-test lookup'`);
+value('lookup by part of the phone', 'anon', null,
+  `select full_name from public.find_table('7654321')`, `'zz-db-test lookup'`);
+value('lookup by email ignores case', 'anon', null,
+  `select full_name from public.find_table('LOOKUP.PERSON@')`, `'zz-db-test lookup'`);
+value('lookup puts name matches first', 'anon', null,
+  `select full_name from public.find_table('zz-db-test lookup') limit 1`, `'zz-db-test lookup'`);
+value('phone search ignores names and emails', 'anon', null,
+  `select count(*) from public.find_table('99999999')`, '0');
 
 value('admin can fix a guest email', 'authenticated', ADMIN,
   `with u as (update public.rsvps set email = 'fixed@example.com' where full_name = ${lit(GUEST)} returning 1)
